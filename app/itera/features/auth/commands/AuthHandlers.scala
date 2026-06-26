@@ -20,7 +20,7 @@ class AuthHandlers[F[_]: Async](
       email        <- EitherT.fromEither[F](Email.create(cmd.email))
       rawPassword  <- EitherT.fromEither[F](RawPassword.create(cmd.password))
       existingUser <- EitherT.right[DomainError](repo.findByEmail(email))
-      _            <- EitherT.fromOption[F](Option.when(existingUser.isEmpty)(()), DomainError("Email already in use"))
+      _            <- EitherT.fromOption[F](Option.when(existingUser.isEmpty)(()), DomainError("Este correo ya está registrado. Intenta iniciar sesión.", 409))
       
       // Use .flatMap and .recover on the effect F
       roleId       <- EitherT(repo.findDefaultRoleId().map(_.asRight[DomainError]).recover {
@@ -49,8 +49,14 @@ class AuthHandlers[F[_]: Async](
     val result: EitherT[F, DomainError, AuthResponse] = for {
       email       <- EitherT.fromEither[F](Email.create(cmd.email))
       rawPassword <- EitherT.fromEither[F](RawPassword.create(cmd.password))
-      user        <- EitherT.fromOptionF[F, DomainError, User](repo.findByEmail(email), DomainError("Invalid credentials"))
-      _           <- EitherT.fromOption[F](Option.when(HashedPassword.verify(rawPassword, user.password))(()), DomainError("Invalid credentials"))
+      user        <- EitherT.fromOptionF[F, DomainError, User](
+                       repo.findByEmail(email),
+                       DomainError("Usuario no encontrado. Verifica el correo o regístrate primero.", 404)
+                     )
+      _           <- EitherT.fromOption[F](
+                       Option.when(HashedPassword.verify(rawPassword, user.password))(()),
+                       DomainError("Contraseña incorrecta. Intenta de nuevo.", 401)
+                     )
       _           <- EitherT.right[DomainError](repo.updateLastAccess(user.id))
       token       <- EitherT.right[DomainError](tokenService.issue(user.id, "ESTUDIANTE"))
     } yield AuthResponse(token, user.id.toString, email.value)

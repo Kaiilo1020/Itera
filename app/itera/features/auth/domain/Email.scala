@@ -9,6 +9,6 @@ object Email {
   def create(email: String): Either[DomainError, Email] = {
     val emailRegex = """^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$""".r
     if (emailRegex.findFirstIn(email).isDefined) Right(new Email(email))
-    else Left(DomainError("Invalid email format"))
+    else Left(DomainError("El formato del correo no es válido"))
   }
 }

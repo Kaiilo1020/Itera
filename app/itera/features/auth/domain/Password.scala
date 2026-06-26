@@ -8,7 +8,7 @@ final case class RawPassword private (value: String) extends AnyVal
 object RawPassword {
   def create(password: String): Either[DomainError, RawPassword] = {
     if (password.length >= 8) Right(new RawPassword(password))
-    else Left(DomainError("Password must be at least 8 characters long"))
+    else Left(DomainError("La contraseña debe tener al menos 8 caracteres"))
   }
 }
 

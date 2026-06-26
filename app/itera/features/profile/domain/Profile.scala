@@ -3,7 +3,7 @@ package itera.features.profile.domain
 import java.util.UUID
 import io.circe.Json
 
-final case class Skill(name: String, level: Int)
+final case class Skill(name: String, level: String)
 
 final case class Profile(
   studentId: UUID,

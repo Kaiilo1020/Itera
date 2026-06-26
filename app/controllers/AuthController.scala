@@ -33,10 +33,17 @@ class AuthController @Inject()(
               name = "itera_auth",
               value = resp.token,
               httpOnly = true,
-              secure = false, // Set to true in production with HTTPS
+              secure = false,
               sameSite = Some(play.api.mvc.Cookie.SameSite.Lax)
             ))
-        case Left(err) => BadRequest(Json.obj("message" -> err.message))
+        case Left(err) => 
+          val status = err.statusCode match {
+            case 409 => Conflict
+            case 404 => NotFound
+            case 401 => Unauthorized
+            case _   => BadRequest
+          }
+          status(Json.obj("message" -> err.message))
       }
     )
   }
@@ -51,10 +58,16 @@ class AuthController @Inject()(
               name = "itera_auth",
               value = resp.token,
               httpOnly = true,
-              secure = false, // Set to true in production with HTTPS
+              secure = false,
               sameSite = Some(play.api.mvc.Cookie.SameSite.Lax)
             ))
-        case Left(err) => Unauthorized(Json.obj("message" -> err.message))
+        case Left(err) => 
+          val status = err.statusCode match {
+            case 404 => NotFound
+            case 401 => Unauthorized
+            case _   => BadRequest
+          }
+          status(Json.obj("message" -> err.message))
       }
     )
   }
