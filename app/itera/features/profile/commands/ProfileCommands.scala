@@ -7,9 +7,9 @@ final case class InitializeProfileCommand(
   userId: UUID,
   names: String,
   surnames: String,
-  institutionId: Option[UUID],
-  cycle: Int,
-  skills: List[Skill]
+  institutionId: Option[UUID] = None,
+  cycle: Option[Int] = None,
+  skills: Option[List[Skill]] = None
 )
 
 final case class UpdateProfileCommand(
@@ -20,5 +20,6 @@ final case class UpdateProfileCommand(
   cycle: Option[Int],
   skills: Option[List[Skill]],
   photo: Option[String],
-  academicGoal: Option[String]
+  academicGoal: Option[String],
+  experience: Option[Int]
 )

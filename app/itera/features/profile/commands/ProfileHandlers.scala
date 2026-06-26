@@ -12,8 +12,8 @@ class ProfileHandlers[F[_]: Async](repo: StudentRepository[F]) {
     val result: EitherT[F, DomainError, Unit] = for {
       existing <- EitherT.right[DomainError](repo.findByUserId(cmd.userId))
       _        <- EitherT.fromOption[F](Option.when(existing.isEmpty)(()), DomainError("Profile already initialized"))
-      student  =  Student.create(cmd.userId, cmd.names, cmd.surnames, cmd.institutionId, cmd.cycle)
-      profile  =  Profile.empty(student.id).copy(skills = cmd.skills)
+      student  =  Student.create(cmd.userId, cmd.names, cmd.surnames, cmd.institutionId, cmd.cycle.getOrElse(1))
+      profile  =  Profile.empty(student.id).copy(skills = cmd.skills.getOrElse(Nil))
       _        <- EitherT.right[DomainError](repo.saveStudent(student))
       _        <- EitherT.right[DomainError](repo.saveProfile(profile))
     } yield ()
@@ -36,7 +36,8 @@ class ProfileHandlers[F[_]: Async](repo: StudentRepository[F]) {
       
       updatedProfile = profile.copy(
         skills = cmd.skills.getOrElse(profile.skills),
-        photo = cmd.photo.orElse(profile.photo)
+        photo = cmd.photo.orElse(profile.photo),
+        experience = cmd.experience.getOrElse(profile.experience)
       )
       
       _ <- EitherT.right[DomainError](repo.updateStudent(updatedStudent))
